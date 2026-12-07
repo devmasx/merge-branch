@@ -18,7 +18,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@master
+      - uses: actions/checkout@v7.0.1
 
       - name: Merge development -> staging
         uses: devmasx/merge-branch@master
@@ -51,7 +51,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@master
+      - uses: actions/checkout@v7.0.1
 
       - name: Merge staging -> uat
         uses: devmasx/merge-branch@master
@@ -75,7 +75,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@master
+      - uses: actions/checkout@v7.0.1
 
       - name: Merge staging -> uat
         uses: devmasx/merge-branch@master
@@ -106,7 +106,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@master
+      - uses: actions/checkout@v7.0.1
 
       - name: Merge by labeled
         uses: devmasx/merge-branch@master
