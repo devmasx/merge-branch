@@ -7,7 +7,7 @@ describe MergeBrachService do
     }
 
     it ".validate_inputs!" do
-      expect{ MergeBrachService.validate_inputs!(inputs) }.to raise_error(RuntimeError, /Invalid type/)
+      expect{ MergeBrachService.validate_inputs!(**inputs) }.to raise_error(RuntimeError, /Invalid type/)
     end
   end
 
@@ -21,7 +21,7 @@ describe MergeBrachService do
 
     context "with valid inputs" do
       it ".validate_inputs!" do
-        expect{ MergeBrachService.validate_inputs!(inputs) }.to_not raise_error()
+        expect{ MergeBrachService.validate_inputs!(**inputs) }.to_not raise_error()
       end
     end
 
@@ -29,7 +29,7 @@ describe MergeBrachService do
       let(:label_name) { nil }
 
       it ".validate_inputs!" do
-        expect{ MergeBrachService.validate_inputs!(inputs) }.to raise_error(RuntimeError, /Empty target label name/)
+        expect{ MergeBrachService.validate_inputs!(**inputs) }.to raise_error(RuntimeError, /Empty target label name/)
       end
     end
 

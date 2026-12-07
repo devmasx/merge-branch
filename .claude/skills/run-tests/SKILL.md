@@ -17,8 +17,9 @@ requirement is Docker; you don't need Ruby, a GitHub token or network access to 
 
 ## What it does, and why it runs inside Docker
 
-GitHub runs this action by building [`Dockerfile`](../../../Dockerfile) (`ruby:2.6.3-alpine`)
-on every user's run. The local Ruby (3.x) is **not** what users run, so tests run in that image.
+The [`Dockerfile`](../../../Dockerfile) uses the same Ruby base image for the test and runtime
+stages. The unit tests run in the test stage, and the smoke tests run in the runtime image
+that GitHub Actions builds.
 
 | Step | Catches |
 |---|---|
@@ -27,8 +28,7 @@ on every user's run. The local Ruby (3.x) is **not** what users run, so tests ru
 | Smoke: label doesn't match | `lib/index.rb` wiring: env → inputs → skip with exit 0 |
 | Smoke: invalid type | Validation fails the step with a non-zero exit |
 
-`rspec` is installed on the fly (`gem install rspec`) and is not in the `Gemfile`, so it never
-ends up in the image users run.
+`rspec` is locked in the Gemfile's `test` group. The runtime stage excludes that group.
 
 ## What is NOT tested (be honest about it in reviews)
 
@@ -55,7 +55,7 @@ a workflow that points to the branch, e.g. `uses: devmasx/merge-branch@<your-bra
 
 | Symptom | Likely cause |
 |---|---|
-| `docker build` fails at `bundle install` | `Gemfile.lock` changed in a way that doesn't work with Ruby 2.6 / Bundler 1.17 |
+| `docker build` fails at `bundle install` | `Gemfile.lock` is out of sync with the Gemfile, or a locked gem is incompatible with the image's Ruby version |
 | `Cannot connect to the Docker daemon` | Docker isn't running locally |
 | rspec `0 examples` | Ran from the wrong directory; the script mounts the repo root at `/src` |
 | Smoke `FAIL:` with the output | A log message in `lib/index.rb` changed. The smoke tests grep for `Neutral: skip merge` and `Error: Invalid type`. If the change is intended, update both the script and [`docs/permissions-and-failures.md`](../../../docs/permissions-and-failures.md) |

@@ -1,8 +1,6 @@
 #!/usr/bin/env sh
-# Builds the action image and runs, inside it, the unit tests and an end-to-end
-# smoke test of lib/index.rb. Same script locally and in CI.
-# No GitHub token or network needed: the smoke tests only hit paths that end
-# before any API call.
+# Builds the test and action images and runs the unit and smoke tests.
+# The smoke tests don't need a GitHub token or GitHub API access.
 set -eu
 
 IMAGE="${IMAGE:-merge-branch:test}"
@@ -12,8 +10,8 @@ echo "==> Building $IMAGE (same Dockerfile GitHub uses)"
 docker build -q -t "$IMAGE" "$ROOT" >/dev/null
 
 echo "==> Unit tests (rspec)"
-docker run --rm -v "$ROOT":/src -w /src "$IMAGE" \
-  sh -c "gem install rspec -v '~> 3.13' --no-document >/dev/null && rspec"
+docker build -q --target test -t "$IMAGE-rspec" "$ROOT" >/dev/null
+docker run --rm -v "$ROOT":/src -w /src "$IMAGE-rspec" bundle exec rspec
 
 run_action() {
   docker run --rm -v "$ROOT/fixtures":/fixtures \
