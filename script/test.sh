@@ -14,7 +14,7 @@ docker build -q --target test -t "$IMAGE-rspec" "$ROOT" >/dev/null
 docker run --rm -v "$ROOT":/src -w /src "$IMAGE-rspec" bundle exec rspec
 
 run_action() {
-  docker run --rm -v "$ROOT/fixtures":/fixtures \
+  docker run --rm --workdir /github/workspace -v "$ROOT/fixtures":/fixtures \
     -e GITHUB_EVENT_PATH=/fixtures/event_pull_requet_labeled.json \
     -e GITHUB_REPOSITORY=devmasx/test \
     -e INPUT_GITHUB_TOKEN=dummy \
@@ -23,7 +23,7 @@ run_action() {
 }
 
 echo "==> Smoke: label does not match -> skip, exit 0"
-out="$(run_action -e INPUT_TYPE=labeled -e INPUT_LABEL_NAME='other label')"
+out="$(run_action -e INPUT_TYPE=labeled -e INPUT_LABEL_NAME='other label')" || { echo "FAIL: $out"; exit 1; }
 echo "$out" | grep -q "Neutral: skip merge" || { echo "FAIL: $out"; exit 1; }
 
 echo "==> Smoke: invalid type -> fails"
