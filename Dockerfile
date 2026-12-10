@@ -13,6 +13,7 @@ RUN bundle install
 
 FROM base AS runtime
 ENV BUNDLE_WITHOUT=test
+ENV BUNDLE_GEMFILE=/action/Gemfile
 COPY --from=runtime-gems /usr/local/bundle/ /usr/local/bundle/
 COPY lib /action/lib
 
