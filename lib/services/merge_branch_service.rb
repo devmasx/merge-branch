@@ -6,9 +6,9 @@ class MergeBrachService
 
   def self.validate_inputs!(target_branch:, type:, label_name:)
     raise "Error: Invalid type" unless [TYPE_LABELED, TYPE_NOW].include?(type)
-    raise "Error: Empty target branch"unless target_branch
+    raise "Error: Empty target branch" if target_branch.nil? || target_branch.empty?
     if type == TYPE_LABELED
-      raise " Error: Empty target label name" unless label_name
+      raise " Error: Empty target label name" if label_name.nil? || label_name.empty?
     end
   end
 
